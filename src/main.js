@@ -202,6 +202,9 @@ document.addEventListener('keydown', (e) => {
 
 renderGrid();
 
+// a game controller moves a pointer over the page (same file as in the portfolio)
+addEventListener('gamepadconnected', () => import('./pad.js'), { once: true });
+
 // deep link: #project-id opens that project
 const hit = projects.findIndex((p) => p.id === location.hash.slice(1));
 if (hit >= 0) open(hit);
