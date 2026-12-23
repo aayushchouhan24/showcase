@@ -2,18 +2,19 @@ import { types, projects } from "./projects.js";
 
 const $ = (id) => document.getElementById(id);
 const base = import.meta.env.BASE_URL;
+const CDN = 'https://ik.imagekit.io/technoaayush/portfolio/'; // every picture and film lives there, none in this repo
 const LOOP_V = 8; // bump after re-uploading a card loop or replacing its poster, so browsers drop the cached copy
-const shotOf = (p) => base + (p.shot || `shots/${p.id}.webp`);
+const shotOf = (p) => CDN + (p.shot || `shots/${p.id}.webp`);
 // npm cards are a still picture; a card can borrow another card's preview (p.preview)
-const previewOf = (p) => (p.view === 'npm' || p.fresh ? shotOf(p) : 'https://ik.imagekit.io/technoaayush/portfolio/' + (p.preview || `previews/${p.id}.webp`));
-const mediaTag = (s, alt = '', lazy = '') => /\.mp4$/.test(s) ? `<video ${lazy ? 'data-' : 'autoplay '}src="${/^https?:/.test(s) ? s : base + s}" muted loop playsinline preload="none"${alt ? ' controls' : ''}></video>` : `<img src="${base + s}" alt="${alt}"${lazy}>`;
+const previewOf = (p) => (p.view === 'npm' || p.fresh ? shotOf(p) : CDN + (p.preview || `previews/${p.id}.webp`));
+const mediaTag = (s, alt = '', lazy = '') => /\.mp4$/.test(s) ? `<video ${lazy ? 'data-' : 'autoplay '}src="${/^https?:/.test(s) ? s : CDN + s}" muted loop playsinline preload="none"${alt ? ' controls' : ''}></video>` : `<img src="${CDN + s}" alt="${alt}"${lazy}>`;
 // Grid videos get data-src and load only when their card nears the screen, and pause off-screen (ImageKit bandwidth).
 const vio = new IntersectionObserver((es) => es.forEach(({ target: v, isIntersecting: on }) => {
   if (!on) return v.pause();
   if (!v.getAttribute('src')) v.src = v.dataset.src;
   v.play().catch(() => {});
 }), { rootMargin: '200px' });
-const srcOf = (p) => (p.view === 'live' ? p.url : p.view === 'local' ? `${base}p/${p.slug}/index.html` : p.view === 'readme' ? `${base}readme/${p.code}.html` : p.view === 'npm' ? p.url : p.view === 'info' ? p.url : /^https?:/.test(p.src || p.images[0]) ? (p.src || p.images[0]) : base + (p.src || p.images[0]));
+const srcOf = (p) => (p.view === 'live' ? p.url : p.view === 'local' ? `${base}p/${p.slug}/index.html` : p.view === 'readme' ? `${base}readme/${p.code}.html` : p.view === 'npm' ? p.url : p.view === 'info' ? p.url : /^https?:/.test(p.src || p.images[0]) ? (p.src || p.images[0]) : CDN + (p.src || p.images[0]));
 
 let shown = projects;
 let current = -1;
@@ -62,7 +63,7 @@ function renderGrid() {
         ${p.view === 'collage'
           ? `<div class="collage n${p.images.length}">${p.images.map((s) => mediaTag(s, '', ' loading="lazy"')).join('')}</div>`
           : p.anim
-            ? `<video data-src="https://ik.imagekit.io/technoaayush/portfolio/shots/${p.id}.mp4?v=${LOOP_V}" poster="${shotOf(p)}?v=${LOOP_V}" muted loop playsinline preload="none"></video>`
+            ? `<video data-src="${CDN}shots/${p.id}.mp4?v=${LOOP_V}" poster="${shotOf(p)}?v=${LOOP_V}" muted loop playsinline preload="none"></video>`
             : `<img src="${previewOf(p)}" data-fallback="${shotOf(p)}" alt="" loading="lazy" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback=''}else this.remove()">`}
         <span class="badge">${p.view === 'npm' ? 'NPM ↗' : p.view === 'readme' ? 'README · CODE ↗' : p.view === 'info' ? (p.url ? 'ABOUT · CODE ↗' : 'ABOUT') : p.view === 'video' ? '▶ VIDEO' : p.view === 'collage' ? (p.url ? 'SCREENSHOTS · CODE ↗' : 'PHOTOS') : p.view === 'live' ? '● LIVE' : '● RUNS HERE'}</span>
       </div>
@@ -204,3 +205,9 @@ renderGrid();
 // deep link: #project-id opens that project
 const hit = projects.findIndex((p) => p.id === location.hash.slice(1));
 if (hit >= 0) open(hit);
+
+// Inside the portfolio this page hangs in a frame: Escape goes back to the street there, and links leave the frame.
+if (parent !== window) {
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) parent.postMessage('shut', '*'); });
+  document.addEventListener('click', (e) => { const a = e.target.closest('a[href^=http]'); if (a) a.target = '_blank'; }, true);
+}
