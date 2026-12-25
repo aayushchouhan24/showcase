@@ -398,7 +398,7 @@ const apps = {
 // Cards whose app changed after the ImageKit previews were made: they use the newer public/shots image.
 const fresh = new Set(['ai-coder', 'eink', 'ai-interview', 'devtube', 'devflow', 'recallos', 'particles', 'particle-video', 'hdri-street-view', 'scrollforge', 'grid-coding-game', 'auto-docx', 'mergemail', 'resources', 'head-tracking', 'text-from-shader', 'ar-model-card', 'deadshot-hacks']);
 // Cards with a short muted loop in public/shots/<id>.mp4 (poster: shots/<id>.webp)
-const anim = new Set(['text-from-shader', 'td-color', 'ar-model-card', 'devflow', 'devtube', 'recallos', 'sheryians-games', 'deadshot-hacks', 'animal-futures', 'id-card-3d', 'draw-game', 'ai-interview', 'particle-video', 'particles', 'hero-a', 'scrollforge', 'limitless-reign']);
+const anim = new Set(['text-from-shader', 'td-color', 'ar-model-card', 'devflow', 'devtube', 'recallos', 'sheryians-games', 'deadshot-hacks', 'animal-futures', 'id-card-3d', 'draw-game', 'ai-interview', 'particle-video', 'particles', 'hero-a', 'scrollforge', 'limitless-reign', 'esp-screen', 'head-tracking', 'grid-coding-game', 'ai-coder', 'hdri-street-view']);
 const toCdn = (v) => (typeof v === 'string' && /^media\/.+\.mp4$/.test(v) ? MEDIA_CDN + v : Array.isArray(v) ? v.map(toCdn) : v);
 for (const p of defs) {
   if (hosted[p.id]) Object.assign(p, { view: 'live', url: COLLECTION + hosted[p.id] + '/index.html' });
